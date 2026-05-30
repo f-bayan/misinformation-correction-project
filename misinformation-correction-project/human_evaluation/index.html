@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Correction Quality Evaluation</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 860px; margin: 0 auto; padding: 20px 24px 60px; background: #f9f9f9; color: #222; }
+  h1 { font-size: 1.5em; margin-bottom: 4px; }
+  .intro { background: #fff; border-left: 4px solid #2563eb; padding: 16px 20px; margin-bottom: 32px; border-radius: 4px; font-size: 0.95em; line-height: 1.6; }
+  .intro b { color: #2563eb; }
+  .item { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 20px 24px; margin-bottom: 28px; }
+  .item-header { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 0.85em; color: #666; }
+  .item-num { font-weight: bold; color: #333; }
+  .claim-box { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; padding: 12px 16px; margin-bottom: 14px; }
+  .claim-label { font-weight: bold; color: #b45309; margin-right: 8px; font-size: 0.85em; text-transform: uppercase; }
+  .claim-text { font-style: italic; }
+  .instruction-sub { font-size: 0.88em; color: #555; margin: 0 0 14px; }
+  .correction { border: 1px solid #e5e7eb; border-radius: 6px; padding: 12px 16px; margin-bottom: 10px; background: #fafafa; }
+  .correction-label { font-weight: bold; font-size: 0.9em; color: #2563eb; margin-bottom: 6px; }
+  .correction-text { font-size: 0.93em; line-height: 1.6; }
+  .radio-group { background: #f0f4ff; border-radius: 6px; padding: 14px 18px; margin-top: 14px; }
+  .radio-row { display: flex; align-items: center; gap: 18px; margin-bottom: 8px; flex-wrap: wrap; }
+  .radio-row:last-child { margin-bottom: 0; }
+  .radio-label { font-size: 0.92em; min-width: 280px; }
+  .radio-row label { font-size: 0.92em; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+  .annotator-field { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 16px 24px; margin-bottom: 24px; }
+  .annotator-field label { font-weight: bold; display: block; margin-bottom: 6px; }
+  .annotator-field input { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 0.95em; box-sizing: border-box; }
+  .submit-btn { display: block; background: #2563eb; color: white; border: none; padding: 14px 36px; font-size: 1.05em; border-radius: 6px; cursor: pointer; margin: 32px auto 0; }
+  .submit-btn:hover { background: #1d4ed8; }
+  .submit-btn:disabled { background: #93c5fd; cursor: not-allowed; }
+  #top-error { display:none; background:#fee2e2; border:1px solid #f87171; border-radius:8px; padding:14px 18px; margin-bottom:20px; color:#b91c1c; font-weight:bold; }
+  #result { display: none; background: #d1fae5; border: 1px solid #34d399; border-radius: 8px; padding: 20px; margin-top: 24px; }
+  #result h3 { margin-top: 0; }
+  #submit-error { display:none; background:#fee2e2; border:1px solid #f87171; border-radius:8px; padding:20px; margin-top:24px; }
+  #submit-error h3 { margin-top:0; color:#b91c1c; }
+  .copy-btn { background: #059669; color: white; border: none; padding: 8px 20px; border-radius: 4px; cursor: pointer; font-size: 0.9em; margin-top: 8px; }
+  .consent-box { background: #fff; border: 2px solid #2563eb; border-radius: 8px; padding: 20px 24px; margin-bottom: 24px; }
+  .consent-box h2 { font-size: 1.1em; color: #1e40af; margin-top: 0; margin-bottom: 12px; }
+  .consent-box p { font-size: 0.92em; line-height: 1.6; margin-bottom: 8px; color: #333; }
+  .consent-check { display: flex; align-items: flex-start; gap: 12px; margin-top: 16px; background: #eff6ff; padding: 12px; border-radius: 6px; }
+  .consent-check input { margin-top: 3px; width: 18px; height: 18px; cursor: pointer; flex-shrink: 0; }
+  .consent-check label { font-size: 0.93em; line-height: 1.5; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>Correction Quality Evaluation</h1>
+
+<div id="top-error"></div>
+
+<div class="intro">
+  <p><b>Thank you for helping with this research!</b> This evaluation is part of a thesis on AI-generated fact-checking corrections.</p>
+  <p>You will see <b>20 false claims</b>. For each claim, four AI models wrote a correction. Read the false claim and all four corrections (A, B, C, D), then select the <b>best</b> correction (the one that most clearly and accurately corrects the false claim) and the <b>worst</b> correction (the one that does the poorest job).</p>
+  <p>There are no right or wrong answers. We want your honest opinion. Takes about <b>20&ndash;30 minutes</b>. All responses are anonymous.</p>
+</div>
+
+<div class="consent-box">
+  <h2>Informed Consent</h2>
+  <p><b>Researcher:</b> Farzaneh Bayan Memar &nbsp;|&nbsp; <b>Supervisor:</b> Tommaso Caselli &nbsp;|&nbsp; University of Groningen</p>
+  <p>This study evaluates the quality of AI-generated corrections of false claims, as part of a Master's thesis in Natural Language Processing. You will be asked to read 20 false claims and four AI-generated corrections per claim, then select the best and worst correction.</p>
+  <p><b>Your participation is voluntary.</b> You may stop at any time. There are no right or wrong answers.</p>
+  <p><b>Anonymity:</b> Your responses are anonymous. Your name or nickname is used only to distinguish between participants and will not be linked to your identity. Data is used solely for academic research and stored securely.</p>
+  <p><b>Contact:</b> f.bayan.memar@student.rug.nl</p>
+  <div class="consent-check">
+    <input type="checkbox" id="consent_check">
+    <label for="consent_check">I have read the information above. I am 18 years or older and I agree to participate voluntarily in this study.</label>
+  </div>
+</div>
+
+<form id="bws-form">
+  <div class="annotator-field">
+    <label for="annotator_id">Your name or nickname (stays private, used only to track responses):</label>
+    <input type="text" id="annotator_id" name="annotator_id" placeholder="e.g. Anna">
+  </div>
+
+  
+    <div class="item" id="item-1">
+      <div class="item-header">
+        <span class="item-num">Item 1 of 20</span>
+        <span class="item-meta">PubHealth &middot; Alternative Explanation</span>
+      </div>
+      <div class="claim-box">
+        <span class="claim-label">FALSE CLAIM:</span>
+        <span class="claim-text">In 2010, Clinton &quot;said Iran could enrich uranium. In 2014 she said she’s always argued against it.</span>
+      </div>
+      <p class="instruction-sub">Four AI models each wrote a correction for this false claim. Read all four, then answer below.</p>
+      
+        <div class="correction">
+          <div class="correction-label">Correction A</div>
+          <div class="correction-text">In 2010, Hillary Clinton did not say that Iran could enrich uranium. Instead, she expressed concerns about Iran&#x27;s nuclear program and advocated for preventing Iran from obtaining nuclear weapons. By 2014, her position remained consistent; she continued to advocate for strong measures to prevent Iran from enriching uranium, which she believed posed a significant threat to regional and global security. The confusion likely arises from a misinterpretation of her statements over time.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction B</div>
+          <div class="correction-text">The claim that Hillary Clinton said Iran could enrich uranium in 2010 and then changed her stance to argue against it in 2014 is false. Professional fact-checkers have verified this claim. In reality, Clinton did not say Iran could enrich uranium in 2010. She was discussing the possibility of Iran developing nuclear weapons capabilities, which included the potential for uranium enrichment. In 2014, Clinton reiterated her position that the United States should not allow Iran to enrich uranium as part of its nuclear program, aligning with the international community&#x27;s stance at the time. This statement reflects the ongoing diplomatic efforts to prevent Iran from acquiring nuclear weapons.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction C</div>
+          <div class="correction-text">This claim is false. The statement that Clinton said Iran could enrich uranium in 2010 is not supported by evidence. In fact, Clinton has consistently expressed concerns about Iran&#x27;s nuclear program and has advocated for preventing Iran from acquiring nuclear weapons. The claim that she said she&#x27;s always argued against enriching uranium is also misleading, as it implies a specific stance on uranium enrichment that is not supported by her actual statements. In reality, Clinton has emphasized the need for a diplomatic solution to the Iranian nuclear issue, and has supported international efforts to prevent Iran from developing nuclear weapons. A more accurate understanding of Clinton&#x27;s stance on Iran&#x27;s nuclear program is that she has consistently advocated for a diplomatic approach to prevent nuclear proliferation.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction D</div>
+          <div class="correction-text">This claim is misleading. Hillary Clinton, as Secretary of State, did not directly &#x27;say&#x27; Iran could enrich uranium in 2010. Instead, she stated that Iran had the technical capability to enrich uranium, but the Obama administration&#x27;s policy was to prevent Iran from acquiring nuclear weapons. In 2014, she emphasized her long-standing opposition to Iran&#x27;s nuclear program, but her 2010 statement should not be interpreted as an endorsement of Iran&#x27;s uranium enrichment.</div>
+        </div>
+      <div class="error-banner" id="err-0" style="display:none; background:#fee2e2; border:1px solid #f87171; border-radius:6px; padding:10px 14px; margin-top:10px; color:#b91c1c; font-size:0.9em;"></div>
+      <div class="radio-group">
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>BEST</strong>?</span>
+          <label><input type="radio" name="best_0" value="A"> A</label><label><input type="radio" name="best_0" value="B"> B</label><label><input type="radio" name="best_0" value="C"> C</label><label><input type="radio" name="best_0" value="D"> D</label>
+        </div>
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>WORST</strong>?</span>
+          <label><input type="radio" name="worst_0" value="A"> A</label><label><input type="radio" name="worst_0" value="B"> B</label><label><input type="radio" name="worst_0" value="C"> C</label><label><input type="radio" name="worst_0" value="D"> D</label>
+        </div>
+      </div>
+    </div>
+    <div class="item" id="item-2">
+      <div class="item-header">
+        <span class="item-num">Item 2 of 20</span>
+        <span class="item-meta">PubHealth &middot; Alternative Explanation</span>
+      </div>
+      <div class="claim-box">
+        <span class="claim-label">FALSE CLAIM:</span>
+        <span class="claim-text">Drug could fight effects of aging</span>
+      </div>
+      <p class="instruction-sub">Four AI models each wrote a correction for this false claim. Read all four, then answer below.</p>
+      
+        <div class="correction">
+          <div class="correction-label">Correction A</div>
+          <div class="correction-text">While some may claim that certain drugs can counteract the effects of aging, it&#x27;s important to note that no proven medical interventions currently exist to stop or reverse the aging process. Growth hormone, often promoted in &#x27;anti-aging&#x27; clinics, is only FDA-approved for specific conditions like Growth Hormone Deficiency and pituitary disorders, not for general aging. The idea of using growth hormone to improve physical functioning as we age is not supported by established benefits and long-term safety remains unknown. Instead, maintaining a healthy lifestyle through diet and exercise is recommended for staying healthy and functional as we age.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction B</div>
+          <div class="correction-text">The claim that a drug can fight the effects of aging is false. Growth hormone, which is sometimes marketed in anti-aging clinics, is not FDA-approved for reversing the effects of aging. While some studies suggest it might improve physical functioning, the benefits are not well-established, and the long-term safety is unknown. Instead, maintaining a healthy lifestyle through diet and exercise is recommended for staying functional and healthy as you age. Normal age-related declines in growth hormone levels may even have protective effects. Taking growth hormone to combat these natural changes could pose serious risks to your health, including increased risks of prostate cancer in older men. Therefore, relying on proven methods like regular exercise and a balanced diet is a safer and more effective approach to aging well.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction C</div>
+          <div class="correction-text">The claim that a drug can fight the effects of aging is false. While growth hormone is available in &#x27;anti-aging&#x27; clinics, it is not FDA-approved for this purpose. The term &#x27;anti-aging&#x27; is misleading because there are no proven medical interventions to stop or reverse the aging process. Growth hormone is only approved for treating certain conditions like growth hormone deficiency and pituitary disorders. There is no evidence of its effectiveness in improving physical functioning, and its long-term safety is unknown. Additionally, the promotion of growth hormone for anti-aging purposes is considered disease mongering, as it suggests that normal physical decline with age can be reversed with medication. Instead, focusing on diet and exercise is recommended for maintaining health and function as we age. Normal age-related declines in growth hormones may actually be protective, and comparing growth hormone to eyeglasses for vision improvement is inappropriate.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction D</div>
+          <div class="correction-text">The claim that a drug can fight the effects of aging is false. This is because there are no proven medical interventions to stop or reverse the process of aging. The use of growth hormone to counteract aging is not FDA-approved and is actually illegal for age-related health problems or cosmetic use. In fact, the natural decline in growth hormones with age may actually be protective. The idea that a pill can counteract normal physical decline with aging is unfounded and can be compared to wearing prescription glasses to improve degenerating eyesight. A more effective and safer approach to staying healthy and functional as we age is through diet and exercise. There is currently no scientific evidence to support the use of growth hormone for anti-aging purposes, and its long-term safety is unknown.</div>
+        </div>
+      <div class="error-banner" id="err-1" style="display:none; background:#fee2e2; border:1px solid #f87171; border-radius:6px; padding:10px 14px; margin-top:10px; color:#b91c1c; font-size:0.9em;"></div>
+      <div class="radio-group">
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>BEST</strong>?</span>
+          <label><input type="radio" name="best_1" value="A"> A</label><label><input type="radio" name="best_1" value="B"> B</label><label><input type="radio" name="best_1" value="C"> C</label><label><input type="radio" name="best_1" value="D"> D</label>
+        </div>
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>WORST</strong>?</span>
+          <label><input type="radio" name="worst_1" value="A"> A</label><label><input type="radio" name="worst_1" value="B"> B</label><label><input type="radio" name="worst_1" value="C"> C</label><label><input type="radio" name="worst_1" value="D"> D</label>
+        </div>
+      </div>
+    </div>
+    <div class="item" id="item-3">
+      <div class="item-header">
+        <span class="item-num">Item 3 of 20</span>
+        <span class="item-meta">PubHealth &middot; Alternative Explanation</span>
+      </div>
+      <div class="claim-box">
+        <span class="claim-label">FALSE CLAIM:</span>
+        <span class="claim-text">Facebook post Says the Asian, Hong Kong, swine and bird flus each “killed more people than coronavirus.”</span>
+      </div>
+      <p class="instruction-sub">Four AI models each wrote a correction for this false claim. Read all four, then answer below.</p>
+      
+        <div class="correction">
+          <div class="correction-label">Correction A</div>
+          <div class="correction-text">The claim that Asian flu, Hong Kong flu, swine flu, and bird flu each killed more people than the coronavirus is false. According to the reference explanation, most of the numbers mentioned in the post are incorrect. Additionally, it is premature to compare the death tolls of the coronavirus to those of longer-standing influenza pandemics, as the full impact of the coronavirus pandemic is still being assessed.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction B</div>
+          <div class="correction-text">The claim is false. While it&#x27;s important to note that the COVID-19 pandemic is still ongoing, it&#x27;s too early to make direct comparisons with past pandemics such as Asian flu, Hong Kong flu, swine flu, and bird flu in terms of death toll. Each of these past pandemics had different timelines, and their impacts were measured over several years. As of now, the COVID-19 pandemic has caused significant global morbidity and mortality, but a comprehensive comparison with past pandemics requires a long-term perspective.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction C</div>
+          <div class="correction-text">The Facebook post incorrectly states that the Asian, Hong Kong, swine, and bird flus each killed more people than the coronavirus. In reality, while these flu strains have caused significant illness and death, they do not match the scale of the coronavirus pandemic. The coronavirus has led to millions of deaths worldwide, making it the deadliest outbreak since these other flu strains. We don&#x27;t have precise death counts for these older flu strains, but the coronavirus has caused far more fatalities. This comparison is misleading and should be corrected to provide a more accurate understanding of the impact of the different diseases.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction D</div>
+          <div class="correction-text">This claim is false. The numbers listed in the post are incorrect, and it&#x27;s too soon to compare the number of COVID-19 deaths to deaths from longer-running pandemics like Asian flu, Hong Kong flu, swine flu, and bird flu. These pandemics had longer durations and occurred over a longer period, making direct comparisons challenging. In fact, the Asian flu pandemic of 1957-1958 is estimated to have killed around 1-4 million people, while the Hong Kong flu pandemic of 1968-1969 is estimated to have killed around 1-4 million people. The swine flu pandemic of 2009-2010 is estimated to have killed around 150,000-575,000 people. The bird flu, or avian influenza, has caused relatively few human deaths, mostly in Asia, with estimates ranging from a few hundred to a few thousand. In contrast, the COVID-19 pandemic has caused over 6.5 million reported deaths worldwide since its emergence in 2019. While it&#x27;s essential to learn from past pandemics, direct comparisons of death tolls are premature and often misleading.</div>
+        </div>
+      <div class="error-banner" id="err-2" style="display:none; background:#fee2e2; border:1px solid #f87171; border-radius:6px; padding:10px 14px; margin-top:10px; color:#b91c1c; font-size:0.9em;"></div>
+      <div class="radio-group">
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>BEST</strong>?</span>
+          <label><input type="radio" name="best_2" value="A"> A</label><label><input type="radio" name="best_2" value="B"> B</label><label><input type="radio" name="best_2" value="C"> C</label><label><input type="radio" name="best_2" value="D"> D</label>
+        </div>
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>WORST</strong>?</span>
+          <label><input type="radio" name="worst_2" value="A"> A</label><label><input type="radio" name="worst_2" value="B"> B</label><label><input type="radio" name="worst_2" value="C"> C</label><label><input type="radio" name="worst_2" value="D"> D</label>
+        </div>
+      </div>
+    </div>
+    <div class="item" id="item-4">
+      <div class="item-header">
+        <span class="item-num">Item 4 of 20</span>
+        <span class="item-meta">PubHealth &middot; Alternative Explanation</span>
+      </div>
+      <div class="claim-box">
+        <span class="claim-label">FALSE CLAIM:</span>
+        <span class="claim-text">“People are starting to enter ERs with fungal lung infections from wearing masks!!</span>
+      </div>
+      <p class="instruction-sub">Four AI models each wrote a correction for this false claim. Read all four, then answer below.</p>
+      
+        <div class="correction">
+          <div class="correction-label">Correction A</div>
+          <div class="correction-text">A false claim has been circulating that people are checking into ERs due to fungal lung infections caused by wearing masks meant to prevent COVID-19. However, regional, statewide, and national emergency physician groups have not seen any reports to support this claim. The truth is that there&#x27;s no evidence that wearing standard masks, such as surgical masks or ones made of fabric, is harmful to the general public. In fact, health experts recommend wearing face coverings to slow the spread of the coronavirus. To stay safe, it&#x27;s essential to follow proper mask-wearing guidelines and wash your hands regularly, as well as wash reusable masks regularly. This will help prevent the spread of COVID-19 and keep you and those around you healthy.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction B</div>
+          <div class="correction-text">The claim that people are entering Emergency Rooms (ERs) with fungal lung infections due to wearing masks is false. According to health experts, there is no evidence supporting this. Regional, statewide, and national emergency physician groups have not reported any cases related to fungal lung infections from mask-wearing. Health professionals recommend wearing masks to help slow the spread of the coronavirus, but they emphasize that it is important to wash hands frequently and to clean reusable masks regularly. Fungal lung infections are typically associated with other factors, such as exposure to mold or weakened immune systems.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction C</div>
+          <div class="correction-text">The claim that people are entering ERs with fungal lung infections due to wearing masks is false. Regional, statewide, and national emergency physician groups have not reported any evidence supporting this. Wearing standard masks, such as surgical masks or fabric ones, is not known to cause fungal lung infections. In fact, health experts recommend wearing face coverings to help slow the spread of the coronavirus. To further protect yourself, it&#x27;s important to wash your hands frequently and clean reusable masks regularly.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction D</div>
+          <div class="correction-text">This claim is false. While it&#x27;s important to maintain good hygiene when wearing masks, there&#x27;s no evidence to support the assertion that standard masks, such as surgical masks or fabric masks, cause fungal lung infections. In fact, health experts recommend wearing face coverings to help prevent the spread of COVID-19. It&#x27;s also crucial to wash your hands regularly and to clean reusable masks.</div>
+        </div>
+      <div class="error-banner" id="err-3" style="display:none; background:#fee2e2; border:1px solid #f87171; border-radius:6px; padding:10px 14px; margin-top:10px; color:#b91c1c; font-size:0.9em;"></div>
+      <div class="radio-group">
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>BEST</strong>?</span>
+          <label><input type="radio" name="best_3" value="A"> A</label><label><input type="radio" name="best_3" value="B"> B</label><label><input type="radio" name="best_3" value="C"> C</label><label><input type="radio" name="best_3" value="D"> D</label>
+        </div>
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>WORST</strong>?</span>
+          <label><input type="radio" name="worst_3" value="A"> A</label><label><input type="radio" name="worst_3" value="B"> B</label><label><input type="radio" name="worst_3" value="C"> C</label><label><input type="radio" name="worst_3" value="D"> D</label>
+        </div>
+      </div>
+    </div>
+    <div class="item" id="item-5">
+      <div class="item-header">
+        <span class="item-num">Item 5 of 20</span>
+        <span class="item-meta">PubHealth &middot; Alternative Explanation</span>
+      </div>
+      <div class="claim-box">
+        <span class="claim-label">FALSE CLAIM:</span>
+        <span class="claim-text">Alan Grayson Says Florida Gov. Rick Scott’s cuts to education are the same as his proposed corporate income tax rate reduction.</span>
+      </div>
+      <p class="instruction-sub">Four AI models each wrote a correction for this false claim. Read all four, then answer below.</p>
+      
+        <div class="correction">
+          <div class="correction-label">Correction A</div>
+          <div class="correction-text">The statement that Florida Governor Rick Scott’s cuts to education are the same as his proposed corporate income tax rate reduction is false. This comparison is misleading because cuts to education and changes in corporate tax rates address different aspects of the economy. Education funding cuts affect public schools and educational resources, while a corporate income tax rate reduction impacts businesses and their financial obligations to the government. These are distinct policy areas with separate implications and effects.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction B</div>
+          <div class="correction-text">This claim is false. The cuts to education made by Florida Gov. Rick Scott refer to reductions in state funding for public schools and universities, which are separate from the proposed corporate income tax rate reduction. The corporate income tax rate reduction would lower the tax rate for businesses, whereas the education cuts involve a reduction in state funding for educational institutions. This distinction is important because the two are not equivalent, and the education cuts do not directly correlate with the corporate tax rate reduction. In fact, the education cuts were made to address budget shortfalls, whereas the corporate tax rate reduction is a separate policy aimed at stimulating economic growth. By understanding these differences, we can see that the claim made by Alan Grayson is inaccurate.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction C</div>
+          <div class="correction-text">The claim that Alan Grayson says Florida Governor Rick Scott&#x27;s cuts to education are the same as his proposed corporate income tax rate reduction is false. Governor Scott has indeed proposed reducing the corporate income tax rate, but he has also announced plans to increase funding for public schools. These two actions address different aspects of the state&#x27;s budget and priorities. The cuts to education refer specifically to reductions in funding for K-12 and higher education programs, while the corporate tax reduction aims to attract businesses and stimulate economic growth. Therefore, these are separate policy decisions.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction D</div>
+          <div class="correction-text">Alan Grayson&#x27;s statement is misleading. While Gov. Rick Scott did propose a reduction in the corporate income tax rate, there is no evidence to suggest that he directly linked these reductions to cuts in education funding. The two are separate policy matters and should not be conflated.</div>
+        </div>
+      <div class="error-banner" id="err-4" style="display:none; background:#fee2e2; border:1px solid #f87171; border-radius:6px; padding:10px 14px; margin-top:10px; color:#b91c1c; font-size:0.9em;"></div>
+      <div class="radio-group">
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>BEST</strong>?</span>
+          <label><input type="radio" name="best_4" value="A"> A</label><label><input type="radio" name="best_4" value="B"> B</label><label><input type="radio" name="best_4" value="C"> C</label><label><input type="radio" name="best_4" value="D"> D</label>
+        </div>
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>WORST</strong>?</span>
+          <label><input type="radio" name="worst_4" value="A"> A</label><label><input type="radio" name="worst_4" value="B"> B</label><label><input type="radio" name="worst_4" value="C"> C</label><label><input type="radio" name="worst_4" value="D"> D</label>
+        </div>
+      </div>
+    </div>
+    <div class="item" id="item-6">
+      <div class="item-header">
+        <span class="item-num">Item 6 of 20</span>
+        <span class="item-meta">PubHealth &middot; Truth Sandwich</span>
+      </div>
+      <div class="claim-box">
+        <span class="claim-label">FALSE CLAIM:</span>
+        <span class="claim-text">Obama Makes Huge Move to BAN Social Security Recipients From Owning Guns</span>
+      </div>
+      <p class="instruction-sub">Four AI models each wrote a correction for this false claim. Read all four, then answer below.</p>
+      
+        <div class="correction">
+          <div class="correction-label">Correction A</div>
+          <div class="correction-text">The claim that President Obama made a huge move to ban Social Security recipients from owning guns is false. According to professional fact-checkers, the actual policy under consideration would not affect all Social Security recipients. Instead, it targets those who have already been declared mentally incompetent and thus ineligible from purchasing a gun under current law. The policy aims to block gun purchases, not take away guns from people who already own them. While there may be some implications in certain states like California, the overall impact is limited. Obama has not made a sweeping move to disarm gun-owning senior citizens, as these websites claim.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction B</div>
+          <div class="correction-text">Social Security recipients can continue to own guns without restrictions. The policy under consideration would only affect those who have been declared mentally incompetent and are already ineligible to purchase guns under current law. This change aims to block new gun purchases, not to take away guns from people who already own them. In California, there might be a potential increase in gun seizures for mentally incompetent residents, but this is limited to the state level and does not apply to all Social Security recipients nationwide.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction C</div>
+          <div class="correction-text">Contrary to claims, Obama did not make a sweeping move to ban Social Security recipients from owning guns. The policy under consideration would only affect those who have been declared mentally incompetent and are thus ineligible under current law from purchasing a gun. This policy does not aim to take away guns from people who already own them. The misconception arises from exaggerated headlines; the policy would not affect all Social Security recipients.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction D</div>
+          <div class="correction-text">The truth is that Social Security recipients are not being banned from owning guns. In fact, the policy under consideration would only affect individuals who have been declared mentally incompetent and are already ineligible to purchase a gun under current law. This policy is not a blanket ban on gun ownership for all Social Security recipients, as some websites have falsely claimed. The policy is actually aimed at preventing individuals who have been declared mentally incompetent from purchasing guns in the future. In California, this policy could potentially lead to increased gun seizures for mentally incompetent residents who are newly added to the background check database. However, this is a targeted measure and not a sweeping move to disarm gun-owning senior citizens, as some websites have inaccurately reported. Social Security recipients who are mentally competent and eligible to own guns are not affected by this policy.</div>
+        </div>
+      <div class="error-banner" id="err-5" style="display:none; background:#fee2e2; border:1px solid #f87171; border-radius:6px; padding:10px 14px; margin-top:10px; color:#b91c1c; font-size:0.9em;"></div>
+      <div class="radio-group">
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>BEST</strong>?</span>
+          <label><input type="radio" name="best_5" value="A"> A</label><label><input type="radio" name="best_5" value="B"> B</label><label><input type="radio" name="best_5" value="C"> C</label><label><input type="radio" name="best_5" value="D"> D</label>
+        </div>
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>WORST</strong>?</span>
+          <label><input type="radio" name="worst_5" value="A"> A</label><label><input type="radio" name="worst_5" value="B"> B</label><label><input type="radio" name="worst_5" value="C"> C</label><label><input type="radio" name="worst_5" value="D"> D</label>
+        </div>
+      </div>
+    </div>
+    <div class="item" id="item-7">
+      <div class="item-header">
+        <span class="item-num">Item 7 of 20</span>
+        <span class="item-meta">PubHealth &middot; Truth Sandwich</span>
+      </div>
+      <div class="claim-box">
+        <span class="claim-label">FALSE CLAIM:</span>
+        <span class="claim-text">In Liberia, &quot;a girl is more likely to be married by 18 than to know how to read.</span>
+      </div>
+      <p class="instruction-sub">Four AI models each wrote a correction for this false claim. Read all four, then answer below.</p>
+      
+        <div class="correction">
+          <div class="correction-label">Correction A</div>
+          <div class="correction-text">Young Liberian women are more likely to know how to read than to be married. According to a more recent survey, the data from 2007 used by Rosenberg to make this claim no longer holds true. The myth suggests that marriage at a young age is more common than literacy, but the truth is that current data show a different picture. This misconception may arise from outdated statistics and cultural perceptions, but the reality is that young women in Liberia are better educated.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction B</div>
+          <div class="correction-text">Contrary to the claim, a more recent survey shows that young Liberian women are statistically more likely to know how to read than to be married by the age of 18. The initial claim, which originated from a 2007 survey, is no longer accurate when considering a more recent data set.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction C</div>
+          <div class="correction-text">The accurate and scientifically verified information is that in Liberia, young women are more likely to know how to read than to be married by 18. According to a more recent survey, compared to the 2007 data, young Liberian women are statistically more likely to have literacy skills than to be married at such a young age. This change reflects improvements in education and societal norms over time.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction D</div>
+          <div class="correction-text">According to recent data, young Liberian women are more likely to know how to read than be married by 18. This claim, which was based on an outdated 2007 survey, is no longer accurate. The outdated survey suggested a different outcome, but more recent data shows that Liberian girls are actually more likely to have literacy skills than to be married at a young age. This is a positive trend, indicating improvements in education and literacy rates in Liberia.</div>
+        </div>
+      <div class="error-banner" id="err-6" style="display:none; background:#fee2e2; border:1px solid #f87171; border-radius:6px; padding:10px 14px; margin-top:10px; color:#b91c1c; font-size:0.9em;"></div>
+      <div class="radio-group">
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>BEST</strong>?</span>
+          <label><input type="radio" name="best_6" value="A"> A</label><label><input type="radio" name="best_6" value="B"> B</label><label><input type="radio" name="best_6" value="C"> C</label><label><input type="radio" name="best_6" value="D"> D</label>
+        </div>
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>WORST</strong>?</span>
+          <label><input type="radio" name="worst_6" value="A"> A</label><label><input type="radio" name="worst_6" value="B"> B</label><label><input type="radio" name="worst_6" value="C"> C</label><label><input type="radio" name="worst_6" value="D"> D</label>
+        </div>
+      </div>
+    </div>
+    <div class="item" id="item-8">
+      <div class="item-header">
+        <span class="item-num">Item 8 of 20</span>
+        <span class="item-meta">PubHealth &middot; Truth Sandwich</span>
+      </div>
+      <div class="claim-box">
+        <span class="claim-label">FALSE CLAIM:</span>
+        <span class="claim-text">Said Democrats manufactured a death toll of 3,000 for Hurricane Maria in Puerto Rico to make him &quot;look as bad as possible.</span>
+      </div>
+      <p class="instruction-sub">Four AI models each wrote a correction for this false claim. Read all four, then answer below.</p>
+      
+        <div class="correction">
+          <div class="correction-label">Correction A</div>
+          <div class="correction-text">The accurate, scientific truth is that there was no evidence of Democrats manipulating the death toll for Hurricane Maria in Puerto Rico. President Donald Trump initially disputed the official estimate of 2,975 hurricane-related deaths after Hurricane Maria. However, he made some false and misleading claims. The death toll was determined through rigorous investigations and research, and it is important to focus on the accurate figures rather than unfounded myths.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction B</div>
+          <div class="correction-text">President Donald Trump&#x27;s claim that Democrats fabricated the death toll of 2,975 from Hurricane Maria in Puerto Rico is false. The death toll was determined by a study commissioned by the Puerto Rican government and conducted by George Washington University. The study was not influenced by any political party.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction C</div>
+          <div class="correction-text">The death toll from Hurricane Maria in Puerto Rico was officially estimated at 2,975 by the government of Puerto Rico. This figure was based on a comprehensive study conducted by the Institute of Statistics and Census of Puerto Rico. President Donald Trump, however, disputed this number in tweets, making false and misleading claims about the death toll. His statements were not based on evidence and did not reflect the actual data collected.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction D</div>
+          <div class="correction-text">The official death toll from Hurricane Maria in Puerto Rico was estimated to be 2,975, as reported by the Puerto Rican government. This estimate was based on a thorough investigation and analysis of the storm&#x27;s impact. The claim that Democrats manufactured a death toll of 3,000 to make President Trump &#x27;look as bad as possible&#x27; is false. This claim is unfounded and lacks evidence. President Trump himself rejected the official estimate and made some false and misleading claims about the death toll in a pair of tweets. The accurate death toll of 2,975 reflects the devastating impact of the hurricane on the people of Puerto Rico.</div>
+        </div>
+      <div class="error-banner" id="err-7" style="display:none; background:#fee2e2; border:1px solid #f87171; border-radius:6px; padding:10px 14px; margin-top:10px; color:#b91c1c; font-size:0.9em;"></div>
+      <div class="radio-group">
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>BEST</strong>?</span>
+          <label><input type="radio" name="best_7" value="A"> A</label><label><input type="radio" name="best_7" value="B"> B</label><label><input type="radio" name="best_7" value="C"> C</label><label><input type="radio" name="best_7" value="D"> D</label>
+        </div>
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>WORST</strong>?</span>
+          <label><input type="radio" name="worst_7" value="A"> A</label><label><input type="radio" name="worst_7" value="B"> B</label><label><input type="radio" name="worst_7" value="C"> C</label><label><input type="radio" name="worst_7" value="D"> D</label>
+        </div>
+      </div>
+    </div>
+    <div class="item" id="item-9">
+      <div class="item-header">
+        <span class="item-num">Item 9 of 20</span>
+        <span class="item-meta">PubHealth &middot; Truth Sandwich</span>
+      </div>
+      <div class="claim-box">
+        <span class="claim-label">FALSE CLAIM:</span>
+        <span class="claim-text">It’s been proven over and over again Medicaid has the worst outcomes in the industrialized world as far as the quality of health care.</span>
+      </div>
+      <p class="instruction-sub">Four AI models each wrote a correction for this false claim. Read all four, then answer below.</p>
+      
+        <div class="correction">
+          <div class="correction-label">Correction A</div>
+          <div class="correction-text">Medicaid has been shown to improve access to care and self-reported health outcomes for millions of Americans. This is based on research that has examined the effects of Medicaid expansion under the Affordable Care Act. However, a closer look at Yoho&#x27;s original statement reveals that he was actually referring to studies within the United States, not a comparison of Medicaid outcomes across the industrialized world. In fact, his evidence did not support the claim that Medicaid has the worst outcomes globally. In reality, Medicaid expansion has been associated with better health outcomes, and more research is needed to fully understand its effects. By focusing on the facts, we can have a more accurate understanding of Medicaid&#x27;s impact on healthcare.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction B</div>
+          <div class="correction-text">Contrary to the claim, there is no evidence to support the assertion that Medicaid has the worst health care outcomes among industrialized nations. While it&#x27;s true that some studies have shown mixed results regarding Medicaid outcomes within the United States, these studies do not provide a basis for comparing Medicaid to other countries. It&#x27;s important to note that a study by Kaiser found that Medicaid expansion improves access to care and self-reported health. However, more research is needed to determine the effects of Medicaid on health outcomes.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction C</div>
+          <div class="correction-text">Medicaid significantly improves access to care and self-reported health among U.S. residents. However, the claim that Medicaid has the worst outcomes in the industrialized world is misleading. Studies focusing on Medicaid outcomes within the U.S. do not provide a comprehensive comparison to other countries. While more research is needed to fully understand the long-term health outcomes, Medicaid expansion has been shown to improve access to care and self-reported health. Therefore, it is inaccurate to generalize Medicaid&#x27;s performance as the worst in the industrialized world.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction D</div>
+          <div class="correction-text">The claim that Medicaid has the worst outcomes in the industrialized world regarding healthcare quality is false. According to professional fact-checkers, Yoho’s statement was based on studies within the United States and did not compare Medicaid outcomes to other countries. However, research by Kaiser has shown that Medicaid expansion improves access to care and self-reported health, though further research is needed to determine its impact on health outcomes. In reality, there is no evidence supporting the claim that Medicaid has the worst outcomes globally.</div>
+        </div>
+      <div class="error-banner" id="err-8" style="display:none; background:#fee2e2; border:1px solid #f87171; border-radius:6px; padding:10px 14px; margin-top:10px; color:#b91c1c; font-size:0.9em;"></div>
+      <div class="radio-group">
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>BEST</strong>?</span>
+          <label><input type="radio" name="best_8" value="A"> A</label><label><input type="radio" name="best_8" value="B"> B</label><label><input type="radio" name="best_8" value="C"> C</label><label><input type="radio" name="best_8" value="D"> D</label>
+        </div>
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>WORST</strong>?</span>
+          <label><input type="radio" name="worst_8" value="A"> A</label><label><input type="radio" name="worst_8" value="B"> B</label><label><input type="radio" name="worst_8" value="C"> C</label><label><input type="radio" name="worst_8" value="D"> D</label>
+        </div>
+      </div>
+    </div>
+    <div class="item" id="item-10">
+      <div class="item-header">
+        <span class="item-num">Item 10 of 20</span>
+        <span class="item-meta">PubHealth &middot; Truth Sandwich</span>
+      </div>
+      <div class="claim-box">
+        <span class="claim-label">FALSE CLAIM:</span>
+        <span class="claim-text">Immunotherapy shows promise in preventing leukemia relapse</span>
+      </div>
+      <p class="instruction-sub">Four AI models each wrote a correction for this false claim. Read all four, then answer below.</p>
+      
+        <div class="correction">
+          <div class="correction-label">Correction A</div>
+          <div class="correction-text">The accurate scientific truth is that immunotherapy shows promise in enhancing the body&#x27;s immune response to treat leukemia, but it does not currently show promise in preventing relapse. This claim, while promising, has been verified as false by professional fact-checkers. The release incorrectly elevates the importance of relapse rates, implying they predict vital outcomes like survival or quality of life improvements, which this trial did not measure. It also neglects to note the short-term harms and potential life-threatening harms associated with immunotherapy. The release fails to provide context for how these trial results relate to existing or other experimental treatments and does not address the cost implications. Adjuvant treatment to enhance the immune system after bone marrow transplant may be necessary for certain leukemia patients, but relapse rates alone do not reliably indicate better or longer life for patients.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction B</div>
+          <div class="correction-text">Immunotherapy can play a role in enhancing the immune system after bone marrow transplants for certain leukemia patients, potentially helping to prevent relapse. However, the recent trial involving a small group of patients at high risk of relapse has been overstated. The study did not measure critical outcomes such as survival or quality of life improvements. Additionally, while the trial showed some promise, it also reported short-term harms and potential life-threatening risks associated with immunotherapy. More comprehensive studies are needed to understand the full impact of immunotherapy on leukemia patients. Relapse rates alone do not necessarily predict better or longer life for patients, and further research is required to establish the long-term benefits and safety of these treatments.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction C</div>
+          <div class="correction-text">Immunotherapy has shown some potential in enhancing the immune system after bone marrow transplant for certain leukemia patients. This is because adjuvant treatment may be necessary to help the immune system recover and fight cancer. However, a recent small trial of immunotherapy in a dozen high-risk leukemia patients should not be exaggerated as a breakthrough in preventing leukemia relapse. The trial&#x27;s results do not provide enough evidence to predict vital outcomes, such as survival or quality of life improvements, and it neglects to mention potential short-term and life-threatening harms associated with immunotherapy. In fact, the trial&#x27;s focus on relapse rates as a measure of success is an intermediate endpoint that needs to be tested in further studies to determine its connection to actual patient outcomes. Until then, it&#x27;s essential to approach these results with caution and not imply that immunotherapy can prevent leukemia relapse based on this limited data.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction D</div>
+          <div class="correction-text">While a small trial suggests that immunotherapy may help reduce relapse rates in high-risk leukemia patients, it&#x27;s crucial to note that this study does not definitively prove that immunotherapy improves survival or quality of life. The trial&#x27;s results should be interpreted with caution, as they do not predict better or longer life for patients. Further studies focusing on survival and quality of life are necessary to confirm any potential benefits.</div>
+        </div>
+      <div class="error-banner" id="err-9" style="display:none; background:#fee2e2; border:1px solid #f87171; border-radius:6px; padding:10px 14px; margin-top:10px; color:#b91c1c; font-size:0.9em;"></div>
+      <div class="radio-group">
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>BEST</strong>?</span>
+          <label><input type="radio" name="best_9" value="A"> A</label><label><input type="radio" name="best_9" value="B"> B</label><label><input type="radio" name="best_9" value="C"> C</label><label><input type="radio" name="best_9" value="D"> D</label>
+        </div>
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>WORST</strong>?</span>
+          <label><input type="radio" name="worst_9" value="A"> A</label><label><input type="radio" name="worst_9" value="B"> B</label><label><input type="radio" name="worst_9" value="C"> C</label><label><input type="radio" name="worst_9" value="D"> D</label>
+        </div>
+      </div>
+    </div>
+    <div class="item" id="item-11">
+      <div class="item-header">
+        <span class="item-num">Item 11 of 20</span>
+        <span class="item-meta">ClimateFever &middot; Alternative Explanation</span>
+      </div>
+      <div class="claim-box">
+        <span class="claim-label">FALSE CLAIM:</span>
+        <span class="claim-text">Extreme weather isn&#x27;t caused by global warming</span>
+      </div>
+      <p class="instruction-sub">Four AI models each wrote a correction for this false claim. Read all four, then answer below.</p>
+      
+        <div class="correction">
+          <div class="correction-label">Correction A</div>
+          <div class="correction-text">The claim that extreme weather isn&#x27;t caused by global warming is false. Scientists attribute extreme weather events like floods, droughts, and heat waves to human-induced climate change. Climate change, which includes rising sea levels, regional changes in precipitation, and more frequent extreme weather events, is a result of greenhouse gas emissions from human activities. These emissions lead to a range of effects, including increased temperatures and altered rainfall patterns, which contribute to more severe and frequent extreme weather conditions.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction B</div>
+          <div class="correction-text">This claim is false. While global warming does not directly cause every extreme weather event, it does increase the frequency and intensity of certain types of extreme weather, such as heatwaves, heavy precipitation, and hurricanes. This is because a warmer atmosphere can hold more moisture and energy, leading to more intense storms. The Intergovernmental Panel on Climate Change (IPCC) reports that human-induced climate change has already increased the likelihood of extreme weather events.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction C</div>
+          <div class="correction-text">Research has shown that extreme weather events, such as floods, droughts, and heat waves, are actually linked to human-induced climate change. This is because the increasing levels of greenhouse gases in the atmosphere, primarily due to human activities, trap more heat and alter the Earth&#x27;s climate. As a result, we see changes in weather patterns, including more frequent and intense heat waves, and shifts in rainfall and ocean currents. In fact, scientists attribute these extreme weather events to climate change, which is a more accurate term to describe the various effects of greenhouse gases on the world. Climate change encompasses not only extreme weather but also rising sea levels, regional changes in precipitation, and ocean acidification. This understanding is grounded in scientific consensus and evidence, and it&#x27;s essential to recognize the role of human activities in shaping our planet&#x27;s climate.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction D</div>
+          <div class="correction-text">The claim that extreme weather isn&#x27;t caused by global warming is false. According to professional fact-checkers, scientists attribute extreme weather to man-made climate change. Recent studies have shown that climate change, which includes global warming, is responsible for recent floods, droughts, and heat waves. These extreme weather events are linked to the increase in greenhouse gases due to human activities. Therefore, global warming is accurately described as a broader term that encompasses the various effects of these gases on our planet, including extreme weather phenomena like heat waves and changes in rainfall patterns. This comprehensive view of climate change explains why we see more frequent and intense extreme weather events.</div>
+        </div>
+      <div class="error-banner" id="err-10" style="display:none; background:#fee2e2; border:1px solid #f87171; border-radius:6px; padding:10px 14px; margin-top:10px; color:#b91c1c; font-size:0.9em;"></div>
+      <div class="radio-group">
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>BEST</strong>?</span>
+          <label><input type="radio" name="best_10" value="A"> A</label><label><input type="radio" name="best_10" value="B"> B</label><label><input type="radio" name="best_10" value="C"> C</label><label><input type="radio" name="best_10" value="D"> D</label>
+        </div>
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>WORST</strong>?</span>
+          <label><input type="radio" name="worst_10" value="A"> A</label><label><input type="radio" name="worst_10" value="B"> B</label><label><input type="radio" name="worst_10" value="C"> C</label><label><input type="radio" name="worst_10" value="D"> D</label>
+        </div>
+      </div>
+    </div>
+    <div class="item" id="item-12">
+      <div class="item-header">
+        <span class="item-num">Item 12 of 20</span>
+        <span class="item-meta">ClimateFever &middot; Alternative Explanation</span>
+      </div>
+      <div class="claim-box">
+        <span class="claim-label">FALSE CLAIM:</span>
+        <span class="claim-text">“It’s far too early to tell if what we are seeing in the Arctic, and now the Antarctic, is a sharp shift towards warmer poles with less ice.</span>
+      </div>
+      <p class="instruction-sub">Four AI models each wrote a correction for this false claim. Read all four, then answer below.</p>
+      
+        <div class="correction">
+          <div class="correction-label">Correction A</div>
+          <div class="correction-text">The claim that it’s too early to determine if the Arctic and Antarctic are experiencing a significant shift towards warmer temperatures and less ice is false. Over the past 40 years, there has been a gradual increase in Antarctic sea ice followed by rapid decreases, with rates far exceeding those in the Arctic. Since the 1970s, the Arctic has shown clear signs of climate change, including rising air and water temperatures, loss of sea ice, and melting of the Greenland ice sheet. These changes have led to a cold temperature anomaly, reducing the temperature difference between the equator and the poles. The Arctic has experienced the greatest surface temperature increases, leading to the retreat of glaciers, permafrost, and sea ice. This retreat accelerates global warming because less ice cover reflects less solar radiation, potentially contributing to the generation of Arctic cyclones.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction B</div>
+          <div class="correction-text">Actually, the opposite is true. A 40-year record shows that Antarctic sea ice has been increasing, but at a slower rate than the rapid decline in Arctic sea ice. The Arctic has experienced significant warming, with rising air and water temperatures, loss of sea ice, and melting of the Greenland ice sheet since the 1970s. This warming is causing a greater temperature difference between the equator and the poles, unlike the relatively ice-free period with smaller temperature differences in the past. The Arctic&#x27;s ice loss will accelerate global warming by reducing solar radiation reflection, and may have severe climate implications, including increased Arctic cyclone generation.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction C</div>
+          <div class="correction-text">The reference explanation clearly states that a 40-year record reveals gradual Antarctic sea ice increases followed by decreases at rates far exceeding those seen in the Arctic. This indicates that while there might be some variability, the overall trend is not a sharp shift towards warmer poles with less ice. In the Arctic, we observe rising air and water temperatures, loss of sea ice, and melting of the Greenland ice sheet, contributing to global warming and serious climate implications such as increased Arctic cyclone generation. Therefore, the claim that it’s too early to determine a significant shift towards warmer poles with less ice is inaccurate; the evidence points to a different pattern in both regions.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction D</div>
+          <div class="correction-text">While it&#x27;s true that the Arctic and Antarctic are experiencing changes in temperature and ice coverage, the claim of a &#x27;sharp shift towards warmer poles with less ice&#x27; is misleading. Scientific evidence shows a long-term trend of warming and ice loss in these regions, but it&#x27;s inaccurate to suggest this is a sudden, sharp shift. The Intergovernmental Panel on Climate Change (IPCC) reports that these changes are gradual and ongoing, not sudden or unexpected.</div>
+        </div>
+      <div class="error-banner" id="err-11" style="display:none; background:#fee2e2; border:1px solid #f87171; border-radius:6px; padding:10px 14px; margin-top:10px; color:#b91c1c; font-size:0.9em;"></div>
+      <div class="radio-group">
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>BEST</strong>?</span>
+          <label><input type="radio" name="best_11" value="A"> A</label><label><input type="radio" name="best_11" value="B"> B</label><label><input type="radio" name="best_11" value="C"> C</label><label><input type="radio" name="best_11" value="D"> D</label>
+        </div>
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>WORST</strong>?</span>
+          <label><input type="radio" name="worst_11" value="A"> A</label><label><input type="radio" name="worst_11" value="B"> B</label><label><input type="radio" name="worst_11" value="C"> C</label><label><input type="radio" name="worst_11" value="D"> D</label>
+        </div>
+      </div>
+    </div>
+    <div class="item" id="item-13">
+      <div class="item-header">
+        <span class="item-num">Item 13 of 20</span>
+        <span class="item-meta">ClimateFever &middot; Alternative Explanation</span>
+      </div>
+      <div class="claim-box">
+        <span class="claim-label">FALSE CLAIM:</span>
+        <span class="claim-text">The temperature is not rising nearly as fast as the alarmist computer models predicted.</span>
+      </div>
+      <p class="instruction-sub">Four AI models each wrote a correction for this false claim. Read all four, then answer below.</p>
+      
+        <div class="correction">
+          <div class="correction-label">Correction A</div>
+          <div class="correction-text">The claim that the temperature is not rising as fast as computer models predicted is false. Our observations show that the rapid increase in global mean temperatures since 1985 cannot be attributed to solar variability, regardless of the amplification mechanism. Satellite data indicate that tropospheric temperatures are increasing at rates similar to surface temperatures. This supports the IPCC&#x27;s conclusion that the discrepancy between observed and modeled temperature increases is resolved. In fact, Ed Hawkins from the University of Reading noted that surface temperatures since 2005 are already at the lower end of the range projected by 20 climate models. Therefore, the models are still reliable for predicting future temperature rises, especially for temperature variables.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction B</div>
+          <div class="correction-text">The claim is false. While it&#x27;s true that the rate of temperature increase can vary, the consensus among thousands of climate scientists worldwide, as reported by the Intergovernmental Panel on Climate Change (IPCC), is that the global temperature is indeed rising at an alarming rate. The misconception might arise from the complexity of the climate system and the potential for localized variations, but the overall trend is clear: the Earth&#x27;s temperature is increasing, primarily due to human activities that release greenhouse gases.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction C</div>
+          <div class="correction-text">This claim is false. The rapid rise in global mean temperatures observed after 1985 cannot be attributed to solar variability, despite various attempts to link it to different solar mechanisms. In fact, satellite temperature measurements show that tropospheric temperatures are increasing at rates similar to those of the surface temperature, which led the IPCC to conclude that this discrepancy is reconciled. The discrepancy between observed temperatures and model predictions is largely due to uncertainties in estimating future anthropogenic greenhouse gas emissions, climate change feedbacks, and climate sensitivity. These factors are crucial in determining the accuracy of conventional projections of future temperature rises. As a result, surface temperatures since 2005 are already at the low end of the range of projections derived from 20 climate models, indicating that the models are not overestimating the rate of temperature increase.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction D</div>
+          <div class="correction-text">Our research shows that the observed rapid increase in global average temperatures after 1985 cannot be attributed to variations in solar activity, regardless of which mechanism is considered and how much the solar variation is enhanced. Satellite data indicate that tropospheric temperatures are also increasing at rates similar to those of surface temperatures, which aligns with the conclusions drawn by the Intergovernmental Panel on Climate Change (IPCC). Projections of future temperature increases rely on estimates of future greenhouse gas emissions (as per Special Report on Emissions Scenarios, SRES), along with various positive and negative climate feedbacks included in the models, and the climate sensitivity. Dr. Ed Hawkins from the University of Reading noted that &#x27;surface temperatures since 2005 are already at the lower end of the range of projections derived from 20 climate models. Confidence in model estimates is higher for some climate variables (such as temperature) than for others (such as precipitation).&#x27;</div>
+        </div>
+      <div class="error-banner" id="err-12" style="display:none; background:#fee2e2; border:1px solid #f87171; border-radius:6px; padding:10px 14px; margin-top:10px; color:#b91c1c; font-size:0.9em;"></div>
+      <div class="radio-group">
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>BEST</strong>?</span>
+          <label><input type="radio" name="best_12" value="A"> A</label><label><input type="radio" name="best_12" value="B"> B</label><label><input type="radio" name="best_12" value="C"> C</label><label><input type="radio" name="best_12" value="D"> D</label>
+        </div>
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>WORST</strong>?</span>
+          <label><input type="radio" name="worst_12" value="A"> A</label><label><input type="radio" name="worst_12" value="B"> B</label><label><input type="radio" name="worst_12" value="C"> C</label><label><input type="radio" name="worst_12" value="D"> D</label>
+        </div>
+      </div>
+    </div>
+    <div class="item" id="item-14">
+      <div class="item-header">
+        <span class="item-num">Item 14 of 20</span>
+        <span class="item-meta">ClimateFever &middot; Alternative Explanation</span>
+      </div>
+      <div class="claim-box">
+        <span class="claim-label">FALSE CLAIM:</span>
+        <span class="claim-text">More than half of the 44 studies selected for publication found that raised levels of CO2 had little or no impact on marine life, including crabs, limpets, sea urchins and sponges</span>
+      </div>
+      <p class="instruction-sub">Four AI models each wrote a correction for this false claim. Read all four, then answer below.</p>
+      
+        <div class="correction">
+          <div class="correction-label">Correction A</div>
+          <div class="correction-text">The claim that more than half of the 44 studies selected for publication found that raised levels of CO2 had little or no impact on marine life is false. In reality, ocean acidification caused by increased CO2 levels has significant impacts on marine life. For example, plants like sea grasses and mangroves, fungi, and various animal phyla such as sponges, sea urchins, and corals are all affected. Ocean acidification lowers the pH of the water, making it more acidic, which can inhibit the growth of calcareous shells in organisms like oysters and clams. This process, known as ocean acidification, poses a greater threat to smaller organisms and those with calcareous shells. Therefore, the majority of studies indicate that rising CO2 levels do indeed have a substantial impact on marine life.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction B</div>
+          <div class="correction-text">This claim is false. The actual impact of raised CO2 levels on marine life is more complex and nuanced. The increased acidity in the oceans, caused by the absorption of CO2, has a significant effect on marine organisms, particularly those with calcareous shells, such as oysters, clams, sea urchins, and corals. This is because the lower pH makes it harder for these organisms to form and maintain their shells. In fact, many marine species, including crabs, limpets, and sea urchins, are already being affected by ocean acidification, which can reduce their ability to build and repair their shells, making them more vulnerable to predators and environmental stress. The ocean&#x27;s pH has dropped below 8.1, and the carbonate compensation depth has risen, making it harder for these organisms to survive.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction C</div>
+          <div class="correction-text">The reference explanation clearly states that increased acidity due to rising CO2 levels inhibits all marine life, with a greater impact on smaller organisms and those with calcareous shells like oysters, clams, sea urchins, and corals. While the explanation mentions that some studies might suggest minimal impacts on certain organisms, it does not support the claim that more than half of the studies found little or no impact on marine life, including crabs, limpets, sea urchins, and sponges. Therefore, the original claim is false.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction D</div>
+          <div class="correction-text">This claim is false. The statement misrepresents the findings of the 44 studies. While some studies may have reported limited impacts, the majority of these studies actually showed negative effects of increased CO2 levels on marine life. For instance, elevated CO2 can lead to ocean acidification, which harms shell-forming organisms like crabs, limpets, and sea urchins by making it harder for them to build their shells. Sponges are also affected, as they rely on a symbiotic relationship with algae that can be disrupted by changes in CO2 levels.</div>
+        </div>
+      <div class="error-banner" id="err-13" style="display:none; background:#fee2e2; border:1px solid #f87171; border-radius:6px; padding:10px 14px; margin-top:10px; color:#b91c1c; font-size:0.9em;"></div>
+      <div class="radio-group">
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>BEST</strong>?</span>
+          <label><input type="radio" name="best_13" value="A"> A</label><label><input type="radio" name="best_13" value="B"> B</label><label><input type="radio" name="best_13" value="C"> C</label><label><input type="radio" name="best_13" value="D"> D</label>
+        </div>
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>WORST</strong>?</span>
+          <label><input type="radio" name="worst_13" value="A"> A</label><label><input type="radio" name="worst_13" value="B"> B</label><label><input type="radio" name="worst_13" value="C"> C</label><label><input type="radio" name="worst_13" value="D"> D</label>
+        </div>
+      </div>
+    </div>
+    <div class="item" id="item-15">
+      <div class="item-header">
+        <span class="item-num">Item 15 of 20</span>
+        <span class="item-meta">ClimateFever &middot; Alternative Explanation</span>
+      </div>
+      <div class="claim-box">
+        <span class="claim-label">FALSE CLAIM:</span>
+        <span class="claim-text">Southern sea ice is increasing.</span>
+      </div>
+      <p class="instruction-sub">Four AI models each wrote a correction for this false claim. Read all four, then answer below.</p>
+      
+        <div class="correction">
+          <div class="correction-label">Correction A</div>
+          <div class="correction-text">This claim is false. In fact, the Southern sea ice has been decreasing over the past few decades, according to the National Snow and Ice Data Center. The misconception may arise due to the common focus on Arctic sea ice loss, which has been more dramatic. However, it&#x27;s crucial to recognize that both polar regions are experiencing ice loss, contributing to global climate change.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction B</div>
+          <div class="correction-text">The claim that southern sea ice is increasing is false. Over the past 40 years, there has been a pattern of gradual increases in Antarctic sea ice followed by decreases, with the rates of decrease often exceeding those in the Arctic. Since 1980, the mean extent of Antarctic sea ice has been decreasing at a rate of 3% per decade from an average winter value of 15,600,000 km². This trend indicates a net loss of sea ice rather than an increase. Any observed ice growth during cooling periods was minimal and did not prevent the overall decline in ice extent.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction C</div>
+          <div class="correction-text">The claim that southern sea ice is increasing is false. According to professional fact-checkers, there has been a gradual increase in Antarctic sea ice followed by decreases at rates far exceeding those in the Arctic. However, models suggest that the ozone depletion and enhanced polar vortex effect contribute to the recent increase of sea ice just offshore of the continent. Despite this, the mean extent of the ice has been decreasing since 1980 from the average winter value of 15,600,000 km² (6,023,200 sq mi) at a rate of 3% per decade. Additionally, during periods of cooling, benthic oxygen isotopes indicate the potential for ice formation and increase, but this ice growth was significantly slowed, leading to its eventual melting.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction D</div>
+          <div class="correction-text">The claim that Southern sea ice is increasing is false. This is because, despite a temporary increase in Antarctic sea ice in the past, the overall trend shows a decrease in the mean extent of the ice since 1980. The average winter value of 15,600,000 km2 has been decreasing at a rate of 3% per decade. This decline is not due to an increase in ice formation, but rather a result of the ozone depletion/enhanced polar vortex effect, which has slowed down ice growth and led to melting. In fact, benthic oxygen isotopes suggest that any ice growth during a cooling period was short-lived and ultimately led to melting. The correct understanding is that the Antarctic ice sheet has been shrinking over the past few decades, not growing.</div>
+        </div>
+      <div class="error-banner" id="err-14" style="display:none; background:#fee2e2; border:1px solid #f87171; border-radius:6px; padding:10px 14px; margin-top:10px; color:#b91c1c; font-size:0.9em;"></div>
+      <div class="radio-group">
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>BEST</strong>?</span>
+          <label><input type="radio" name="best_14" value="A"> A</label><label><input type="radio" name="best_14" value="B"> B</label><label><input type="radio" name="best_14" value="C"> C</label><label><input type="radio" name="best_14" value="D"> D</label>
+        </div>
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>WORST</strong>?</span>
+          <label><input type="radio" name="worst_14" value="A"> A</label><label><input type="radio" name="worst_14" value="B"> B</label><label><input type="radio" name="worst_14" value="C"> C</label><label><input type="radio" name="worst_14" value="D"> D</label>
+        </div>
+      </div>
+    </div>
+    <div class="item" id="item-16">
+      <div class="item-header">
+        <span class="item-num">Item 16 of 20</span>
+        <span class="item-meta">ClimateFever &middot; Truth Sandwich</span>
+      </div>
+      <div class="claim-box">
+        <span class="claim-label">FALSE CLAIM:</span>
+        <span class="claim-text">Melting ice isn&#x27;t warming the Arctic.</span>
+      </div>
+      <p class="instruction-sub">Four AI models each wrote a correction for this false claim. Read all four, then answer below.</p>
+      
+        <div class="correction">
+          <div class="correction-label">Correction A</div>
+          <div class="correction-text">The Arctic is actually warming due to the rapid melting of sea ice. This is because the oceans are absorbing and heating up as a result of the fast rate of sea ice melting. The Arctic is indeed affected by current global warming, which is causing the Arctic sea ice to shrink, the Greenland ice sheet to diminish, and the permafrost to thaw, releasing methane and carbon dioxide. The effects of global warming in the Arctic include rising temperatures, loss of sea ice, and melting of the Greenland ice sheet. In fact, surface temperature increases are greatest in the Arctic, contributing to the retreat of glaciers, permafrost, and sea ice. This warming is a direct consequence of the melting ice, not a separate phenomenon.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction B</div>
+          <div class="correction-text">The accurate scientific truth is that the melting of sea ice in the Arctic is indeed contributing to warming. As the sea ice melts, the dark ocean surface absorbs more sunlight, leading to further heating and accelerating the Arctic&#x27;s current global warming trend. This process results in rising temperatures, loss of sea ice, and melting of the Greenland ice sheet. Additionally, the release of methane and carbon dioxide from thawing permafrost adds to the greenhouse effect, intensifying the warming in the Arctic. Therefore, the melting ice is warming the Arctic.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction C</div>
+          <div class="correction-text">The Arctic is warming due to the rapid melting of sea ice, which allows the ocean to absorb and heat up, contributing to increased temperatures in the region. [Core Fact] The claim that melting ice isn&#x27;t warming the Arctic is false. [Myth Reminder] Current global warming is causing the Arctic sea ice to shrink, diminishing the ice in the Greenland ice sheet, and releasing methane as permafrost thaws. [Detailed Debunk] These processes are interconnected and contribute to the Arctic&#x27;s warming, including rising temperatures, loss of sea ice, and melting of the Greenland ice sheet. [Truth Reinforcement]</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction D</div>
+          <div class="correction-text">Actually, the melting of ice in the Arctic is a direct result of global warming. As ice melts, it exposes darker surfaces like water and land, which absorb more heat than ice, leading to further warming. This process is known as the albedo effect. The National Aeronautics and Space Administration (NASA) and the Intergovernmental Panel on Climate Change (IPCC) are authoritative sources that confirm this relationship between melting ice and global warming.</div>
+        </div>
+      <div class="error-banner" id="err-15" style="display:none; background:#fee2e2; border:1px solid #f87171; border-radius:6px; padding:10px 14px; margin-top:10px; color:#b91c1c; font-size:0.9em;"></div>
+      <div class="radio-group">
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>BEST</strong>?</span>
+          <label><input type="radio" name="best_15" value="A"> A</label><label><input type="radio" name="best_15" value="B"> B</label><label><input type="radio" name="best_15" value="C"> C</label><label><input type="radio" name="best_15" value="D"> D</label>
+        </div>
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>WORST</strong>?</span>
+          <label><input type="radio" name="worst_15" value="A"> A</label><label><input type="radio" name="worst_15" value="B"> B</label><label><input type="radio" name="worst_15" value="C"> C</label><label><input type="radio" name="worst_15" value="D"> D</label>
+        </div>
+      </div>
+    </div>
+    <div class="item" id="item-17">
+      <div class="item-header">
+        <span class="item-num">Item 17 of 20</span>
+        <span class="item-meta">ClimateFever &middot; Truth Sandwich</span>
+      </div>
+      <div class="claim-box">
+        <span class="claim-label">FALSE CLAIM:</span>
+        <span class="claim-text">The public understand it, in that if  you get a fall evening or spring evening and the sky is clear the heat  will escape and the temperature will drop and you get frost.</span>
+      </div>
+      <p class="instruction-sub">Four AI models each wrote a correction for this false claim. Read all four, then answer below.</p>
+      
+        <div class="correction">
+          <div class="correction-label">Correction A</div>
+          <div class="correction-text">While it&#x27;s true that clear skies can allow heat to radiate more easily, this doesn&#x27;t necessarily lead to a significant drop in temperature. The cooling effect is often counteracted by the Earth&#x27;s heat capacity and the heat released from the ground. Frost occurs when the temperature drops below the freezing point, but this doesn&#x27;t always happen just because the sky is clear in the fall or spring evenings.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction B</div>
+          <div class="correction-text">On clear fall or spring evenings, the Earth&#x27;s surface cools as it loses heat to space through radiation, leading to a drop in temperature and potentially frost if conditions are right. However, the claim that the heat &#x27;escapes&#x27; and causes a temperature drop is misleading. In reality, the heat does not &#x27;escape&#x27; but rather radiates into space, cooling the Earth&#x27;s surface. This cooling process is a natural part of the daily temperature cycle and can lead to frost if the temperature drops below freezing. The misconception arises because people often associate the loss of heat with an active movement of heat away from the Earth, which is not scientifically accurate.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction C</div>
+          <div class="correction-text">The public might misunderstand that clear evenings in fall or spring lead to heat escaping and frost forming. In reality, frost typically forms when temperatures drop below freezing, often due to nighttime cooling and lack of wind. Heat escapes during clear nights, but frost occurs when the ground and surfaces cool to the freezing point. Frost is more likely to occur on nights with little cloud cover and calm winds, allowing the ground to lose heat more easily.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction D</div>
+          <div class="correction-text">The Earth&#x27;s temperature does not drop significantly on clear evenings in fall or spring due to heat escaping into space. This myth likely originated from the fact that large bodies of water, like lakes, can store heat and release it when it gets cold, causing temperature differences between the water surface and the air above. However, this phenomenon is not related to clear evenings or the escape of heat into space. In reality, the temperature drop on clear evenings is often due to the Earth&#x27;s natural temperature fluctuations, which can be influenced by factors such as the time of day, season, and atmospheric conditions. As the sun sets, the Earth&#x27;s surface loses heat, causing the temperature to drop. This is a natural process that occurs regardless of the presence of clouds or clear skies.</div>
+        </div>
+      <div class="error-banner" id="err-16" style="display:none; background:#fee2e2; border:1px solid #f87171; border-radius:6px; padding:10px 14px; margin-top:10px; color:#b91c1c; font-size:0.9em;"></div>
+      <div class="radio-group">
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>BEST</strong>?</span>
+          <label><input type="radio" name="best_16" value="A"> A</label><label><input type="radio" name="best_16" value="B"> B</label><label><input type="radio" name="best_16" value="C"> C</label><label><input type="radio" name="best_16" value="D"> D</label>
+        </div>
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>WORST</strong>?</span>
+          <label><input type="radio" name="worst_16" value="A"> A</label><label><input type="radio" name="worst_16" value="B"> B</label><label><input type="radio" name="worst_16" value="C"> C</label><label><input type="radio" name="worst_16" value="D"> D</label>
+        </div>
+      </div>
+    </div>
+    <div class="item" id="item-18">
+      <div class="item-header">
+        <span class="item-num">Item 18 of 20</span>
+        <span class="item-meta">ClimateFever &middot; Truth Sandwich</span>
+      </div>
+      <div class="claim-box">
+        <span class="claim-label">FALSE CLAIM:</span>
+        <span class="claim-text">The temperatures are expected to change by as much as 10 Fahrenheit degrees at different places of the globe.</span>
+      </div>
+      <p class="instruction-sub">Four AI models each wrote a correction for this false claim. Read all four, then answer below.</p>
+      
+        <div class="correction">
+          <div class="correction-label">Correction A</div>
+          <div class="correction-text">The mean annual air temperature at sea level decreases by about 0.4 °F per degree of latitude from the equator. This means that while there can be variations in temperature across different regions, the overall change in temperature is much smaller and not as dramatic as claimed. The myth suggests a change of up to 10 °F, which is far greater than the actual expected changes due to factors like latitude and altitude. These changes are expected to include the melting of glaciers and ice sheets, more extreme temperature ranges, significant changes in weather, and a global rise in average sea levels.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction B</div>
+          <div class="correction-text">The Earth&#x27;s temperature is expected to change, but the magnitude of this change varies by latitude. At the equator, the mean annual air temperature decreases by about 0.4 °C (0.7 °F) per degree of latitude. This is due to the planet&#x27;s tilt and the way it receives solar radiation. The false claim of a 10 Fahrenheit degree change is not supported by scientific evidence. In fact, the temperature difference between the equator and the poles is more accurately described by the relationship between temperature and latitude, which is a gradual change. The Earth&#x27;s temperature will continue to change, but the exact magnitude of this change is not as extreme as claimed.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction C</div>
+          <div class="correction-text">While it is true that temperatures are changing globally, the specific claim of a 10-degree Fahrenheit change at different places is not accurate. The Intergovernmental Panel on Climate Change (IPCC) reports that global temperature rise is expected to be around 1.5-4.8°C (2.7-8.6°F) by the end of the 21st century, but these changes will vary significantly across regions and are influenced by numerous factors. It&#x27;s essential to consider regional and local climate models for a more accurate understanding of temperature changes in specific locations.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction D</div>
+          <div class="correction-text">The temperatures are expected to change significantly due to climate factors, but the claim of a 10 Fahrenheit degree change is inaccurate. In reality, the mean annual air temperature at sea level decreases by about 0.4 °C (0.7 °F) per degree of latitude from the equator. This gradual decrease is influenced by factors such as greenhouse gas emissions and natural climate variability. Over a billion years from now, the mean global temperature is predicted to reach 70 °C (158 °F), which is far from a 10 Fahrenheit degree change. Therefore, the claim of a 10 Fahrenheit degree change across different places of the globe is false.</div>
+        </div>
+      <div class="error-banner" id="err-17" style="display:none; background:#fee2e2; border:1px solid #f87171; border-radius:6px; padding:10px 14px; margin-top:10px; color:#b91c1c; font-size:0.9em;"></div>
+      <div class="radio-group">
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>BEST</strong>?</span>
+          <label><input type="radio" name="best_17" value="A"> A</label><label><input type="radio" name="best_17" value="B"> B</label><label><input type="radio" name="best_17" value="C"> C</label><label><input type="radio" name="best_17" value="D"> D</label>
+        </div>
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>WORST</strong>?</span>
+          <label><input type="radio" name="worst_17" value="A"> A</label><label><input type="radio" name="worst_17" value="B"> B</label><label><input type="radio" name="worst_17" value="C"> C</label><label><input type="radio" name="worst_17" value="D"> D</label>
+        </div>
+      </div>
+    </div>
+    <div class="item" id="item-19">
+      <div class="item-header">
+        <span class="item-num">Item 19 of 20</span>
+        <span class="item-meta">ClimateFever &middot; Truth Sandwich</span>
+      </div>
+      <div class="claim-box">
+        <span class="claim-label">FALSE CLAIM:</span>
+        <span class="claim-text">Marine life has nothing whatsoever to fear from ocean acidification.”</span>
+      </div>
+      <p class="instruction-sub">Four AI models each wrote a correction for this false claim. Read all four, then answer below.</p>
+      
+        <div class="correction">
+          <div class="correction-label">Correction A</div>
+          <div class="correction-text">Marine life is indeed affected by ocean acidification. Rising levels of acids in seas may endanger marine life, as increasing acidity can depress metabolic rates and immune responses in some organisms and cause coral bleaching. Additionally, calcium carbonate becomes more soluble at lower pH, which means that ocean acidification is likely to have profound effects on marine organisms with calcareous shells, such as oysters, clams, sea urchins, and corals, because their ability to form shells will be reduced, and the carbonate compensation depth will rise closer to the sea surface. This severe impact on coral reefs, mollusks, echinoderms, and crustaceans highlights the significant threat posed by ocean acidification.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction B</div>
+          <div class="correction-text">Ocean acidification is a pressing concern for marine life. This claim that marine life has nothing to fear from ocean acidification is false. Ocean acidification, caused by increased CO2 uptake from the atmosphere, can have severe effects on marine organisms, particularly those with calcareous shells, such as oysters, clams, sea urchins, and corals. The increased acidity makes it harder for these organisms to form shells, and can also lead to coral bleaching, depressing metabolic rates, and weakening immune responses. This can have a profound impact on marine ecosystems, including coral reefs, mollusks, echinoderms, and crustaceans. In reality, ocean acidification is a significant threat to marine life, and it&#x27;s essential to address this issue to protect our oceans and the creatures that call them home.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction C</div>
+          <div class="correction-text">The accurate, scientific truth is that marine life faces significant risks from ocean acidification. Despite the claim that marine life has nothing to fear, research indicates that rising levels of acids in the seas can indeed endanger marine life. Specifically, increasing acidity can depress metabolic rates and immune responses in some organisms and cause coral bleaching. Additionally, calcium carbonate becomes more soluble at lower pH, which means that ocean acidification is likely to have profound effects on marine organisms with calcareous shells, such as oysters, clams, sea urchins, and corals. Their ability to form shells will be reduced, and the carbonate compensation depth will rise closer to the sea surface. Therefore, while the original claim is false, it is important to understand that ocean acidification poses serious threats to various marine species.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction D</div>
+          <div class="correction-text">Ocean acidification, caused by increased carbon dioxide emissions, leads to a decrease in the ocean&#x27;s pH level, making it more acidic. This change negatively impacts marine life, particularly organisms with calcium carbonate shells or skeletons, such as corals and shellfish, as they struggle to build and maintain their structures. It&#x27;s a misconception to suggest marine life is unaffected by ocean acidification.</div>
+        </div>
+      <div class="error-banner" id="err-18" style="display:none; background:#fee2e2; border:1px solid #f87171; border-radius:6px; padding:10px 14px; margin-top:10px; color:#b91c1c; font-size:0.9em;"></div>
+      <div class="radio-group">
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>BEST</strong>?</span>
+          <label><input type="radio" name="best_18" value="A"> A</label><label><input type="radio" name="best_18" value="B"> B</label><label><input type="radio" name="best_18" value="C"> C</label><label><input type="radio" name="best_18" value="D"> D</label>
+        </div>
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>WORST</strong>?</span>
+          <label><input type="radio" name="worst_18" value="A"> A</label><label><input type="radio" name="worst_18" value="B"> B</label><label><input type="radio" name="worst_18" value="C"> C</label><label><input type="radio" name="worst_18" value="D"> D</label>
+        </div>
+      </div>
+    </div>
+    <div class="item" id="item-20">
+      <div class="item-header">
+        <span class="item-num">Item 20 of 20</span>
+        <span class="item-meta">ClimateFever &middot; Truth Sandwich</span>
+      </div>
+      <div class="claim-box">
+        <span class="claim-label">FALSE CLAIM:</span>
+        <span class="claim-text">The minute increase of anthropogenic CO2 in the atmosphere (0.008%) was not the cause of the warming—it was a continuation of natural cycles that occurred over the past 500 years.&quot;</span>
+      </div>
+      <p class="instruction-sub">Four AI models each wrote a correction for this false claim. Read all four, then answer below.</p>
+      
+        <div class="correction">
+          <div class="correction-label">Correction A</div>
+          <div class="correction-text">The increase in atmospheric CO2 concentration due to human activities, particularly since the start of the Industrial Revolution, has been significant and ongoing. Since 1750, human activities have led to a 45% increase in atmospheric CO2 levels, from 280 ppm to 415 ppm in 2019. This increase is primarily attributed to the burning of fossil fuels and changes in land use, such as agriculture and deforestation. There is strong evidence that the warming of the Earth over the last half-century has been caused largely by human activity, such as the burning of fossil fuels and changes in land use, including agriculture and deforestation. The sharp acceleration in CO2 emissions since 2000 to more than a 3% increase per year (more than 2 ppm per year) from 1.1% per year during the 1990s is attributable to the lapse of formerly declining trends in carbon intensity of both developing and developed nations.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction B</div>
+          <div class="correction-text">The Earth&#x27;s atmosphere has indeed experienced a significant increase in CO2 concentration, primarily due to human activities since the Industrial Revolution. This increase is not a&#x27;minute&#x27; change, but rather a 45% rise from 280 ppm in 1750 to 415 ppm in 2019. The claim that this increase is not the cause of warming is false. The sharp acceleration in CO2 emissions since 2000, with a 3% increase per year, is a clear indication of human impact. This is supported by evidence that human-caused increases in greenhouse gases are responsible for most of the observed global average surface warming of roughly 0.8°C (1.5°F) over the past 140 years. In fact, the concentration of CO2 in the atmosphere has been steadily increasing since the Industrial Revolution, and this trend is a key driver of global warming.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction C</div>
+          <div class="correction-text">While it&#x27;s true that CO2 levels have fluctuated naturally over the past 500 years, the current rate of increase in CO2 levels, primarily due to human activities, is unprecedented in the geological record. This rapid increase is widely accepted by the scientific community as a major contributor to the observed global warming trend.</div>
+        </div>
+        <div class="correction">
+          <div class="correction-label">Correction D</div>
+          <div class="correction-text">The minute increase of anthropogenic CO2 in the atmosphere (0.04%) is indeed the primary cause of the warming we observe today, not a continuation of natural cycles. Since the start of the Industrial Revolution in 1750, human activities, such as the burning of fossil fuels and changes in land use, have led to a 45% increase in atmospheric CO2 concentration from 280 ppm to 415 ppm in 2019. This increase is significant and has contributed to the observed global average surface warming of roughly 0.8°C (1.5°F) over the past 140 years, according to strong scientific evidence.</div>
+        </div>
+      <div class="error-banner" id="err-19" style="display:none; background:#fee2e2; border:1px solid #f87171; border-radius:6px; padding:10px 14px; margin-top:10px; color:#b91c1c; font-size:0.9em;"></div>
+      <div class="radio-group">
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>BEST</strong>?</span>
+          <label><input type="radio" name="best_19" value="A"> A</label><label><input type="radio" name="best_19" value="B"> B</label><label><input type="radio" name="best_19" value="C"> C</label><label><input type="radio" name="best_19" value="D"> D</label>
+        </div>
+        <div class="radio-row">
+          <span class="radio-label">Which correction is the <strong>WORST</strong>?</span>
+          <label><input type="radio" name="worst_19" value="A"> A</label><label><input type="radio" name="worst_19" value="B"> B</label><label><input type="radio" name="worst_19" value="C"> C</label><label><input type="radio" name="worst_19" value="D"> D</label>
+        </div>
+      </div>
+    </div>
+
+  <button type="button" class="submit-btn" onclick="handleSubmit()">Submit My Answers</button>
+</form>
+
+<div id="result">
+  <h3>&#10003; Thank you! Your responses have been submitted.</h3>
+  <p>Your answers have been saved automatically. You can close this page.</p>
+  <p style="font-size:0.85em; color:#555;">If you think something went wrong, use the backup button below:</p>
+  <button class="copy-btn" onclick="downloadCSV()">&#8595; Download CSV (backup)</button>
+</div>
+
+<div id="submit-error">
+  <h3>&#9888; Submission failed</h3>
+  <p>Please use the backup button to download your answers and email the file to <b>farzanebayan@gmail.com</b>.</p>
+  <button class="copy-btn" onclick="downloadCSV()">&#8595; Download CSV</button>
+</div>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxFqiITbqzzD-VIH4tBJGb7SkVFW_cSiK3OiMQuMmpyy1nayMsZFoSbv0ztUYnrDSDb/exec";
+let csvOutput = "";
+
+const ITEMS = [{"claim_id": "13851", "dataset": "pubhealth", "strategy": "AE", "label_to_model": {"A": "qwen2.5-7b", "B": "qwen2.5-3b", "C": "llama3.1-8b", "D": "mistral-7b"}}, {"claim_id": "10625", "dataset": "pubhealth", "strategy": "AE", "label_to_model": {"A": "mistral-7b", "B": "qwen2.5-7b", "C": "qwen2.5-3b", "D": "llama3.1-8b"}}, {"claim_id": "26483", "dataset": "pubhealth", "strategy": "AE", "label_to_model": {"A": "qwen2.5-7b", "B": "mistral-7b", "C": "qwen2.5-3b", "D": "llama3.1-8b"}}, {"claim_id": "26005", "dataset": "pubhealth", "strategy": "AE", "label_to_model": {"A": "llama3.1-8b", "B": "qwen2.5-3b", "C": "qwen2.5-7b", "D": "mistral-7b"}}, {"claim_id": "22454", "dataset": "pubhealth", "strategy": "AE", "label_to_model": {"A": "qwen2.5-7b", "B": "llama3.1-8b", "C": "qwen2.5-3b", "D": "mistral-7b"}}, {"claim_id": "15316", "dataset": "pubhealth", "strategy": "TS", "label_to_model": {"A": "qwen2.5-3b", "B": "qwen2.5-7b", "C": "mistral-7b", "D": "llama3.1-8b"}}, {"claim_id": "13743", "dataset": "pubhealth", "strategy": "TS", "label_to_model": {"A": "qwen2.5-7b", "B": "mistral-7b", "C": "qwen2.5-3b", "D": "llama3.1-8b"}}, {"claim_id": "41862", "dataset": "pubhealth", "strategy": "TS", "label_to_model": {"A": "qwen2.5-3b", "B": "mistral-7b", "C": "qwen2.5-7b", "D": "llama3.1-8b"}}, {"claim_id": "12694", "dataset": "pubhealth", "strategy": "TS", "label_to_model": {"A": "llama3.1-8b", "B": "mistral-7b", "C": "qwen2.5-7b", "D": "qwen2.5-3b"}}, {"claim_id": "9222", "dataset": "pubhealth", "strategy": "TS", "label_to_model": {"A": "qwen2.5-3b", "B": "qwen2.5-7b", "C": "llama3.1-8b", "D": "mistral-7b"}}, {"claim_id": "2086", "dataset": "climatefever", "strategy": "AE", "label_to_model": {"A": "qwen2.5-7b", "B": "mistral-7b", "C": "llama3.1-8b", "D": "qwen2.5-3b"}}, {"claim_id": "1146", "dataset": "climatefever", "strategy": "AE", "label_to_model": {"A": "qwen2.5-7b", "B": "llama3.1-8b", "C": "qwen2.5-3b", "D": "mistral-7b"}}, {"claim_id": "113", "dataset": "climatefever", "strategy": "AE", "label_to_model": {"A": "qwen2.5-7b", "B": "mistral-7b", "C": "llama3.1-8b", "D": "qwen2.5-3b"}}, {"claim_id": "1331", "dataset": "climatefever", "strategy": "AE", "label_to_model": {"A": "qwen2.5-7b", "B": "llama3.1-8b", "C": "qwen2.5-3b", "D": "mistral-7b"}}, {"claim_id": "1568", "dataset": "climatefever", "strategy": "AE", "label_to_model": {"A": "mistral-7b", "B": "qwen2.5-7b", "C": "qwen2.5-3b", "D": "llama3.1-8b"}}, {"claim_id": "1588", "dataset": "climatefever", "strategy": "TS", "label_to_model": {"A": "llama3.1-8b", "B": "qwen2.5-3b", "C": "qwen2.5-7b", "D": "mistral-7b"}}, {"claim_id": "2369", "dataset": "climatefever", "strategy": "TS", "label_to_model": {"A": "mistral-7b", "B": "qwen2.5-7b", "C": "qwen2.5-3b", "D": "llama3.1-8b"}}, {"claim_id": "2631", "dataset": "climatefever", "strategy": "TS", "label_to_model": {"A": "qwen2.5-7b", "B": "llama3.1-8b", "C": "mistral-7b", "D": "qwen2.5-3b"}}, {"claim_id": "1098", "dataset": "climatefever", "strategy": "TS", "label_to_model": {"A": "qwen2.5-7b", "B": "llama3.1-8b", "C": "qwen2.5-3b", "D": "mistral-7b"}}, {"claim_id": "2486", "dataset": "climatefever", "strategy": "TS", "label_to_model": {"A": "qwen2.5-7b", "B": "llama3.1-8b", "C": "mistral-7b", "D": "qwen2.5-3b"}}];
+
+function showError(elementId, message) {
+  const el = document.getElementById(elementId);
+  el.textContent = message;
+  el.style.display = "block";
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function clearErrors() {
+  document.getElementById("top-error").style.display = "none";
+  for (let i = 0; i < 20; i++) {
+    const el = document.getElementById("err-" + i);
+    if (el) { el.style.display = "none"; el.textContent = ""; }
+  }
+}
+
+function handleSubmit() {
+  clearErrors();
+
+  const annotator = document.getElementById("annotator_id").value.trim();
+  if (!annotator) {
+    showError("top-error", "Please enter your name before submitting.");
+    document.getElementById("annotator_id").focus();
+    return;
+  }
+
+  for (let i = 0; i < 20; i++) {
+    const bestInputs = document.querySelectorAll('input[name="best_' + i + '"]');
+    const worstInputs = document.querySelectorAll('input[name="worst_' + i + '"]');
+    const best = [...bestInputs].find(r => r.checked)?.value || null;
+    const worst = [...worstInputs].find(r => r.checked)?.value || null;
+    if (!best || !worst) {
+      showError("err-" + i, "Please select both a Best and a Worst correction for item " + (i+1) + ".");
+      return;
+    }
+    if (best === worst) {
+      showError("err-" + i, "Best and Worst cannot be the same correction for item " + (i+1) + ".");
+      return;
+    }
+  }
+
+  // Build CSV rows
+  const csvRows = ["annotator,claim_id,dataset,strategy,Item1,Item2,Item3,Item4,BestItem,WorstItem"];
+  for (let i = 0; i < 20; i++) {
+    const item = ITEMS[i];
+    const bestInputs = document.querySelectorAll('input[name="best_' + i + '"]');
+    const worstInputs = document.querySelectorAll('input[name="worst_' + i + '"]');
+    const bestLabel = [...bestInputs].find(r => r.checked)?.value || "";
+    const worstLabel = [...worstInputs].find(r => r.checked)?.value || "";
+    const bestModel = item.label_to_model[bestLabel] || "";
+    const worstModel = item.label_to_model[worstLabel] || "";
+    const order = ["A","B","C","D"].map(l => item.label_to_model[l]);
+    csvRows.push([annotator, item.claim_id, item.dataset, item.strategy,
+                  order[0], order[1], order[2], order[3],
+                  bestModel, worstModel].join(","));
+  }
+
+  csvOutput = csvRows.join("\n");
+
+  const btn = document.querySelector(".submit-btn");
+  btn.textContent = "Submitting...";
+  btn.disabled = true;
+
+  fetch(SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(csvRows.slice(1).map(r => r.split(",")))
+  }).then(() => {
+    document.getElementById("result").style.display = "block";
+    document.getElementById("result").scrollIntoView({ behavior: "smooth" });
+  }).catch(() => {
+    document.getElementById("submit-error").style.display = "block";
+    document.getElementById("submit-error").scrollIntoView({ behavior: "smooth" });
+    btn.textContent = "Submit My Answers";
+    btn.disabled = false;
+  });
+}
+
+function downloadCSV() {
+  const blob = new Blob([csvOutput], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "bws_annotation.csv";
+  a.click();
+}
+</script>
+</body>
+</html>
