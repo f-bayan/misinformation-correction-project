@@ -1,0 +1,15 @@
+torch
+transformers
+accelerate
+pandas
+numpy
+scipy
+scikit-learn
+bert-score
+rouge-score
+textstat
+nltk
+spacy
+stanza
+pyyaml
+tqdm
