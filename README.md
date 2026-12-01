@@ -30,10 +30,10 @@ The corrections were generated with the instruction-tuned versions of LLaMA 3.1-
 All experiments were run on an NVIDIA A100 GPU on the Hábrók cluster of the University of Groningen. The required packages can be installed with:
 
 ```
-pip install -r misinformation-correction-project/requirements.txt
+pip install -r requirements.txt
 ```
 
-The MIRAGE experiments need a separate environment, because they depend on a specific version of Inseq. These requirements are listed in `misinformation-correction-project/mirage/requirements.txt`.
+The MIRAGE experiments need a separate environment, because they depend on a specific version of Inseq. These requirements are listed in `mirage/requirements.txt`.
 
 The scripts read their paths from three environment variables. When these are not set, the folder from which the script is run is used.
 
